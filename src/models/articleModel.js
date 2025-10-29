@@ -5,6 +5,10 @@ const articleSchema = mongoose.Schema({
         type: String,
         required: true,
     },
+    autores: {
+        type: [String],
+        required: true,
+    },
     ano_publicacion: {
         type: Number,
         required: true,

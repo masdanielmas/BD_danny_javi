@@ -6,6 +6,7 @@ const Article = require("../models/articleModel");
 function validateArticlePayload(payload) {
     const required = [
         "titulo",
+        "autores",
         "ano_publicacion",
         "resumen",
         "cantidad_referencias",
