@@ -1,0 +1,220 @@
+{
+  "info": {
+    "name": "Plataforma Cursos - Colección de Ejemplos",
+    "_postman_id": "plataforma-cursos-collection",
+    "description": "Colección con peticiones para probar usuarios, categorías, cursos, lecciones, inscripciones/progreso y artículos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "adminToken", "value": "" },
+    { "key": "instructorToken", "value": "" },
+    { "key": "studentToken", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "courseId", "value": "" },
+    { "key": "lessonId", "value": "" },
+    { "key": "articleId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Usuarios / Auth",
+      "item": [
+        {
+          "name": "Register - Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin\",\n  \"correo\": \"admin@example.com\",\n  \"clave\": \"Admin123!\",\n  \"nombre\": \"Admin\",\n  \"apellido\": \"Sistema\",\n  \"rol\": \"admin\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/signup", "host": ["{{baseUrl}}"], "path": ["api","signup"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201 or 200', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });","var json = pm.response.json();","if(json.token){ pm.collectionVariables.set('adminToken', json.token); }"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Register - Instructor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"usuario\": \"instructor1\",\n  \"correo\": \"instructor1@example.com\",\n  \"clave\": \"Instructor123!\",\n  \"nombre\": \"Instructo\",\n  \"apellido\": \"Uno\",\n  \"rol\": \"instructor\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/signup", "host": ["{{baseUrl}}"], "path": ["api","signup"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201 or 200', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });","var json = pm.response.json();","if(json.token){ pm.collectionVariables.set('instructorToken', json.token); }"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Register - Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"usuario\": \"student1\",\n  \"correo\": \"student1@example.com\",\n  \"clave\": \"Student123!\",\n  \"nombre\": \"Alumno\",\n  \"apellido\": \"Uno\",\n  \"rol\": \"estudiante\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/signup", "host": ["{{baseUrl}}"], "path": ["api","signup"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201 or 200', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });","var json = pm.response.json();","if(json.token){ pm.collectionVariables.set('studentToken', json.token); }"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Login (use if you already have user)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"student1@example.com\",\n  \"clave\": \"Student123!\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/login", "host": ["{{baseUrl}}"], "path": ["api","login"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.expect(pm.response.code).to.eql(200); });","var json = pm.response.json();","if(json.token){ pm.collectionVariables.set('studentToken', json.token); }"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Get profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/profile", "host": ["{{baseUrl}}"], "path": ["api","profile"] }
+          }
+        },
+        {
+          "name": "List users (dev)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Categorías",
+      "item": [
+        {
+          "name": "Create Category (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Programación\",\n  \"description\": \"Cursos de programación\",\n  \"slug\": \"programacion\",\n  \"icon\": \"💻\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/categories", "host": ["{{baseUrl}}"], "path": ["api","categories"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.expect(pm.response.code).to.eql(201); });","var json = pm.response.json();","pm.collectionVariables.set('categoryId', json._id || json.id);"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "List Categories",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/categories", "host": ["{{baseUrl}}"], "path": ["api","categories"] } }
+        }
+      ]
+    },
+    {
+      "name": "03 - Cursos",
+      "item": [
+        {
+          "name": "Create Course (instructor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{instructorToken}}" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Curso de Node.js\",\n  \"description\": \"Aprende Node.js desde cero\",\n  \"level\": \"principiante\",\n  \"price\": 29.99,\n  \"duration\": 300,\n  \"thumbnail\": \"https://ejemplo.com/thumb.jpg\",\n  \"category\": \"{{categoryId}}\",\n  \"requirements\": [\"JS básico\"],\n  \"objectives\": [\"Crear APIs con Express\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/courses", "host": ["{{baseUrl}}"], "path": ["api","courses"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.expect(pm.response.code).to.eql(201); });","var json = pm.response.json();","pm.collectionVariables.set('courseId', json._id || json.id);"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "List Courses",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/courses", "host": ["{{baseUrl}}"], "path": ["api","courses"] } }
+        },
+        {
+          "name": "Get Course",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/courses/{{courseId}}", "host": ["{{baseUrl}}"], "path": ["api","courses","{{courseId}}"] }, "header": [{ "key": "Authorization", "value": "Bearer {{instructorToken}}" }] }
+        },
+        {
+          "name": "Update Course (instructor)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{instructorToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 19.99,\n  \"description\": \"Descripción actualizada\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/courses/{{courseId}}", "host": ["{{baseUrl}}"], "path": ["api","courses","{{courseId}}"] }
+          }
+        },
+        {
+          "name": "Delete Course",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{instructorToken}}" }], "url": { "raw": "{{baseUrl}}/api/courses/{{courseId}}", "host": ["{{baseUrl}}"], "path": ["api","courses","{{courseId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "04 - Lecciones",
+      "item": [
+        {
+          "name": "Create Lesson (instructor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{instructorToken}}" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Introducción\",\n  \"content\": \"Contenido de la lección\",\n  \"order\": 1,\n  \"duration\": 15,\n  \"videoUrl\": \"https://ejemplo.com/video.mp4\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/courses/{{courseId}}/lessons", "host": ["{{baseUrl}}"], "path": ["api","courses","{{courseId}}","lessons"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.expect(pm.response.code).to.eql(201); });","var json = pm.response.json();","pm.collectionVariables.set('lessonId', json._id || json.id);"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "List Lessons",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": { "raw": "{{baseUrl}}/api/courses/{{courseId}}/lessons", "host": ["{{baseUrl}}"], "path": ["api","courses","{{courseId}}","lessons"] } }
+        },
+        {
+          "name": "Get Lesson",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": { "raw": "{{baseUrl}}/api/courses/{{courseId}}/lessons/{{lessonId}}", "host": ["{{baseUrl}}"], "path": ["api","courses","{{courseId}}","lessons","{{lessonId}}"] } }
+        },
+        {
+          "name": "Complete Lesson (student)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "body": { "mode": "raw", "raw": "{ \n  \"tiempo_visto\": 900,\n  \"quiz_score\": 85\n}" },
+            "url": { "raw": "{{baseUrl}}/api/courses/{{courseId}}/lessons/{{lessonId}}/complete", "host": ["{{baseUrl}}"], "path": ["api","courses","{{courseId}}","lessons","{{lessonId}}","complete"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Inscripción / Progreso",
+      "item": [
+        {
+          "name": "Enroll Course (student)",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": { "raw": "{{baseUrl}}/api/courses/{{courseId}}/enroll", "host": ["{{baseUrl}}"], "path": ["api","courses","{{courseId}}","enroll"] } }
+        },
+        {
+          "name": "Get Profile (see enrolled courses)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": { "raw": "{{baseUrl}}/api/profile", "host": ["{{baseUrl}}"], "path": ["api","profile"] } }
+        }
+      ]
+    },
+    {
+      "name": "06 - Artículos (existente)",
+      "item": [
+        {
+          "name": "Create Article",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"Prueba automatizada\",\n  \"autores\": [\"Autor A\"],\n  \"ano_publicacion\": 2025,\n  \"resumen\": \"Resumen de prueba\",\n  \"cantidad_referencias\": 5,\n  \"nombre_bd\": \"TestDB\",\n  \"nombre_publicacion\": \"Revista Test\",\n  \"url\": \"https://example.org/test\",\n  \"pdf\": \"https://example.org/test.pdf\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/articles", "host": ["{{baseUrl}}"], "path": ["api","articles"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.expect(pm.response.code).to.eql(201); });","var json = pm.response.json();","pm.collectionVariables.set('articleId', json._id);"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "List Articles",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/articles", "host": ["{{baseUrl}}"], "path": ["api","articles"] } }
+        },
+        {
+          "name": "Get Article",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api","articles","{{articleId}}"] } }
+        },
+        {
+          "name": "Update Article",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"titulo\": \"Título actualizado desde Postman\" }" }, "url": { "raw": "{{baseUrl}}/api/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api","articles","{{articleId}}"] } }
+        },
+        {
+          "name": "Delete Article",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/articles/{{articleId}}", "host": ["{{baseUrl}}"], "path": ["api","articles","{{articleId}}"] } }
+        }
+      ]
+    }
+  ]
+}
